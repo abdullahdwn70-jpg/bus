@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Manage buses{% endblock %}{% block content %}
+<h1 class="fw-bold">Manage buses</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="auth-card w-100">
+      <h5>Add a bus</h5>
+      <form method="post">
+        <label class="form-label">Bus name</label><input class="form-control mb-2" name="bus_name" required>
+        <label class="form-label">Registration number</label><input class="form-control mb-2" name="bus_number" required>
+        <label class="form-label">Type</label>
+        <select class="form-select mb-2" name="bus_type"><option>Standard</option><option>Luxury</option><option>Business Class</option></select>
+        <label class="form-label">Number of seats</label><input class="form-control mb-3" type="number" min="1" max="60" name="total_seats" required>
+        <button class="btn btn-primary w-100">Add bus</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Bus</th><th>Number</th><th>Type</th><th>Seats</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>{% for b in buses %}<tr>
+          <td>{{ b.bus_name }}</td><td>{{ b.bus_number }}</td><td>{{ b.bus_type }}</td><td>{{ b.total_seats }}</td>
+          <td><span class="badge-soft">{{ b.status }}</span></td>
+          <td>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('admin.edit_bus',bus_id=b.bus_id) }}">Edit</a>
+            <form class="d-inline" method="post" action="{{ url_for('admin.toggle_bus',bus_id=b.bus_id) }}">
+              <button class="btn btn-outline-primary btn-sm" type="submit">{{ 'Deactivate' if b.status == 'active' else 'Activate' }}</button>
+            </form>
+            <form class="d-inline" method="post" action="{{ url_for('admin.delete_bus',bus_id=b.bus_id) }}" onsubmit="return confirm('Delete this bus?')">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

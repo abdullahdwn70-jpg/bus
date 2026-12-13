@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Admin dashboard{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">BUSGO CONTROL CENTER</span><h1 class="fw-bold">Admin dashboard</h1><p class="text-muted">Monitor your reservation platform.</p></div>
+<div class="row g-3 my-3">
+{% for label,value in [('Customers',customers),('Buses',buses),('Trips',trips),('Bookings',bookings),('Paid revenue (PKR)',revenue)] %}<div class="col-sm-6 col-lg"><div class="stat-card"><span>{{ label }}</span><strong>{{ value }}</strong></div></div>{% endfor %}
+</div>
+<div class="row g-3 mt-2">
+ <div class="col-lg-7"><div class="feature-card h-100"><h5>Popular routes</h5>{% for r in popular_routes %}<div class="d-flex justify-content-between border-bottom py-3"><strong>{{ r.source }} → {{ r.destination }}</strong><span class="badge-soft">{{ r.n }} bookings</span></div>{% else %}<p class="text-muted mb-0">No booking data yet.</p>{% endfor %}</div></div>
+ <div class="col-lg-5"><div class="feature-card h-100"><h5>Quick management</h5><div class="d-grid gap-2"><a class="btn btn-primary" href="{{ url_for('admin.buses') }}">Manage buses</a><a class="btn btn-outline-primary" href="{{ url_for('admin.routes') }}">Manage routes</a><a class="btn btn-outline-primary" href="{{ url_for('admin.trips') }}">Manage trips</a><a class="btn btn-outline-primary" href="{{ url_for('admin.bookings') }}">Manage bookings</a><a class="btn btn-outline-primary" href="{{ url_for('admin.users') }}">Manage users</a><a class="btn btn-outline-primary" href="{{ url_for('customer.search') }}">View live search</a></div></div></div>
+</div>
+<div class="feature-card mt-3"><h5>Recent transactions</h5><div class="table-responsive"><table class="table align-middle booking-table mb-0"><thead><tr><th>Reference</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>{% for row in recent_transactions %}<tr><td>{{ row.booking_reference }}</td><td>{{ row.full_name }}</td><td>PKR {{ row.total_amount }}</td><td>{{ row.booking_status }}</td><td>{{ row.booking_date }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

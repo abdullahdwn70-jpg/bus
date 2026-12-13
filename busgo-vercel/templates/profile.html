@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Profile{% endblock %}{% block content %}
+<div class="auth-wrap"><div class="auth-card"><span class="eyebrow">ACCOUNT SETTINGS</span><h2 class="fw-bold mt-2">Your profile</h2>
+<form method="post">
+ <label class="form-label">Full name</label><input class="form-control mb-3" name="full_name" value="{{ profile.full_name }}" required>
+ <label class="form-label">Email address</label><input class="form-control mb-3" value="{{ profile.email }}" disabled>
+ <label class="form-label">Phone</label><input class="form-control mb-4" name="phone" value="{{ profile.phone or '' }}">
+ <button class="btn btn-primary w-100" type="submit">Save profile</button>
+</form></div></div>
+{% endblock %}

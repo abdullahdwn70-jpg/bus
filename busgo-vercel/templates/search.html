@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Find a bus{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">PLAN YOUR TRIP</span><h1 class="fw-bold">Find your bus</h1><p class="text-muted">Choose your route and travel date.</p></div>
+<form method="post" class="search-panel row g-3 align-items-end mb-4 reveal revealed">
+ <div class="col-md-4"><label class="form-label">From</label><select class="form-select" name="source" required><option value="">Select city</option>{% for c in cities %}<option value="{{ c.city_id }}" {% if request.args.get('source')|int == c.city_id or request.form.get('source')|int == c.city_id %}selected{% endif %}>{{ c.city_name }}</option>{% endfor %}</select></div>
+ <div class="col-md-4"><label class="form-label">To</label><select class="form-select" name="destination" required><option value="">Select city</option>{% for c in cities %}<option value="{{ c.city_id }}" {% if request.args.get('destination')|int == c.city_id or request.form.get('destination')|int == c.city_id %}selected{% endif %}>{{ c.city_name }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Travel date</label><input class="form-control" type="date" name="travel_date" value="{{ request.args.get('travel_date') or request.form.get('travel_date') or '' }}" required></div>
+ <div class="col-md-1 d-grid"><button class="btn btn-primary">Go</button></div>
+</form>
+{% if results is not none and (request.method == 'POST' or request.args.get('source') or request.args.get('destination')) %}
+ <h5 class="mb-3"><span data-count="{{ results|length }}">{{ results|length }}</span> available trip(s)</h5>
+ {% for t in results %}<div class="trip-card mb-3 anim-fade-up"><div class="row align-items-center g-3"><div class="col-md-7"><span class="badge-soft">{{ t.bus_type }}</span><h5 class="mt-2 mb-1">{{ t.source }} <span class="text-sky">→</span> {{ t.destination }}</h5><div class="text-muted">{{ t.bus_name }} · {{ t.departure_time }}</div></div><div class="col-md-3"><strong class="price">PKR {{ '%.0f'|format(t.fare) }}</strong><div class="small text-muted">{{ t.available }} seats available</div></div><div class="col-md-2 text-md-end"><a class="btn btn-primary" href="{{ url_for('customer.seats',trip_id=t.trip_id) }}">Select seats</a></div></div></div>{% else %}<div class="empty-state anim-fade-up">No trips found for this route and date. Try another date.</div>{% endfor %}
+{% endif %}
+{% endblock %}

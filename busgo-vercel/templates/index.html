@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Book extraordinary journeys{% endblock %}
+{% block main_class %}main-full{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+  <div class="container hero-inner">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 hero-copy reveal">
+        <div class="hero-kicker"><span></span> The smarter way to travel</div>
+        <h1>Go further.<br><em>Feel the journey.</em></h1>
+        <p>Discover comfortable intercity buses, choose your perfect seat and arrive ready for what comes next.</p>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block reveal delay-2">
+        <div class="hero-travel-card">
+          <img src="{{ url_for('static', filename='images/hero-bus.jpg') }}" alt="Premium bus travelling through mountains">
+          <div class="trip-glass"><span class="live-dot"></span><div><small>Next departure</small><strong>Lahore <i class="bi bi-arrow-right"></i> Islamabad</strong></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container search-shell reveal delay-3">
+    <form action="{{ url_for('customer.search') }}" method="post" class="hero-search">
+      <div class="search-field">
+        <label><i class="bi bi-record-circle"></i> From</label>
+        <select name="source" required><option value="">Select departure</option>{% for c in cities|default([]) %}<option value="{{ c.city_id }}">{{ c.city_name }}</option>{% endfor %}</select>
+      </div>
+      <button class="swap-btn" type="button" aria-label="Swap cities"><i class="bi bi-arrow-left-right"></i></button>
+      <div class="search-field">
+        <label><i class="bi bi-geo-alt"></i> To</label>
+        <select name="destination" required><option value="">Select destination</option>{% for c in cities|default([]) %}<option value="{{ c.city_id }}">{{ c.city_name }}</option>{% endfor %}</select>
+      </div>
+      <div class="search-field">
+        <label><i class="bi bi-calendar3"></i> Travel date</label>
+        <input type="date" name="travel_date" value="{{ next_travel_date }}" required>
+      </div>
+      <button class="search-submit" type="submit"><i class="bi bi-search me-2"></i> Search buses</button>
+    </form>
+  </div>
+</section>
+
+<section class="section destinations-section" id="destinations">
+  <div class="container">
+    <div class="section-heading reveal"><div><span class="section-kicker">Explore Pakistan</span><h2>Popular destinations</h2></div><a href="{{ url_for('customer.search') }}">View all places <i class="bi bi-arrow-right"></i></a></div>
+    <div class="destination-grid">
+      {% set destinations = [
+        ('Lahore','The heart of culture','lahore.jpg'),
+        ('Islamabad','Calm, capital, mountains','islamabad.jpg'),
+        ('Karachi','Coastline & endless energy','karachi.jpg'),
+        ('Murree','A scenic mountain escape','murree.jpg')
+      ] %}
+      {% for city,tag,image in destinations %}
+      {% set destination_id = city_ids.get(city) %}
+      <article class="destination-card reveal"><img src="{{ url_for('static', filename='images/' ~ image) }}" alt="{{ city }}"><div class="destination-shade"></div><div class="destination-meta"><span>{{ tag }}</span><h3>{{ city }}</h3>{% if destination_id %}<a href="{{ url_for('customer.search') }}?destination={{ destination_id }}&travel_date={{ next_travel_date }}" aria-label="Explore {{ city }}"><i class="bi bi-arrow-up-right"></i></a>{% endif %}</div></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section route-section" id="routes">
+  <div class="container">
+    <div class="section-heading reveal"><div><span class="section-kicker">Easy connections</span><h2>Popular travel routes</h2></div></div>
+    <div class="route-grid">
+      {% for source,destination,price,time in [('Lahore','Islamabad','2,500','5h'),('Lahore','Multan','1,900','4h'),('Islamabad','Peshawar','1,600','3h')] %}
+      {% set source_id = city_ids.get(source) %}
+      {% set destination_id = city_ids.get(destination) %}
+      {% if source_id and destination_id %}
+      <a class="route-card reveal" href="{{ url_for('customer.search') }}?source={{ source_id }}&destination={{ destination_id }}&travel_date={{ next_travel_date }}">
+        <div class="route-cities"><div><small>From</small><strong>{{ source }}</strong></div><span class="route-arrow"><i class="bi bi-arrow-right"></i></span><div><small>To</small><strong>{{ destination }}</strong></div></div>
+        <div class="route-detail"><span><i class="bi bi-clock"></i> {{ time }}</span><div><small>From</small><strong>PKR {{ price }}</strong></div></div>
+      </a>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section operator-section">
+  <div class="container">
+    <div class="section-heading reveal"><div><span class="section-kicker">Trusted partners</span><h2>Featured bus operators</h2></div></div>
+    <div class="operator-row reveal">{% for name,letter in [('Faisal Movers','FM'),('Daewoo','DW'),('Skyways','SW'),('Kohistan','KH')] %}<div class="operator-logo"><span>{{ letter }}</span><strong>{{ name }}</strong></div>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section why-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 reveal"><div class="why-image"><img src="{{ url_for('static', filename='images/traveler.jpg') }}" alt="Traveler enjoying a scenic journey"><div class="experience-badge"><strong>10+</strong><span>Years of<br>trusted travel</span></div></div></div>
+      <div class="col-lg-7 reveal delay-2"><span class="section-kicker">Why choose BusGo</span><h2>Every mile, made easier.</h2><p class="section-lead">From search to arrival, every detail is designed around clarity and comfort.</p>
+        <div class="benefit-grid">{% for icon,title,text in [('bi-shield-check','Secure by design','Protected bookings and transparent pricing.'),('bi-armchair','Choose your seat','Pick the view and space that suit you.'),('bi-headset','Human support','Friendly help whenever your plans change.'),('bi-lightning-charge','Instant confirmation','Get your ticket and travel details quickly.')] %}<div class="benefit"><i class="bi {{ icon }}"></i><div><h4>{{ title }}</h4><p>{{ text }}</p></div></div>{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section stats-section">
+  <div class="container"><div class="stats-panel reveal"><div><strong class="counter" data-target="{{ customer_count }}">0</strong><span>+</span><p>Registered customers</p></div><div><strong class="counter" data-target="{{ active_bus_count }}">0</strong><span>+</span><p>Active buses</p></div><div><strong class="counter" data-target="{{ future_trip_count }}">0</strong><span>+</span><p>Upcoming trips</p></div><div><strong class="counter" data-target="{{ booking_count }}">0</strong><span>+</span><p>Total bookings</p></div></div></div>
+</section>
+
+<section class="section how-section">
+  <div class="container"><div class="section-heading centered reveal"><span class="section-kicker">Simple from start to finish</span><h2>How BusGo works</h2></div>
+    <div class="how-grid">{% for n,icon,title,text in [('01','bi-search','Search','Compare routes and times that fit your plans.'),('02','bi-grid-3x3','Choose','Select the bus and seat you prefer.'),('03','bi-credit-card','Book','Pay securely and get instant confirmation.'),('04','bi-suitcase2','Go','Present your booking and enjoy the ride.')] %}<article class="how-card reveal"><span>{{ n }}</span><i class="bi {{ icon }}"></i><h3>{{ title }}</h3><p>{{ text }}</p></article>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section offers-section">
+  <div class="container"><div class="row g-4"><div class="col-lg-7 reveal"><article class="offer-card offer-main"><div><span>Limited-time offer</span><h2>Save 20% on your<br>next intercity trip</h2><p>Use code <strong>GO20</strong> before your next journey.</p><a href="{{ url_for('customer.search') }}">Find a trip <i class="bi bi-arrow-right"></i></a></div></article></div><div class="col-lg-5 reveal delay-2"><article class="offer-card offer-side"><i class="bi bi-person-plus"></i><span>First booking</span><h3>Get PKR 500 off</h3><p>Create your account and unlock a welcome fare.</p><a href="{{ url_for('auth.register') }}">Join BusGo <i class="bi bi-arrow-right"></i></a></article></div></div></div>
+</section>
+
+<section class="section testimonial-section">
+  <div class="container"><div class="section-heading centered reveal"><span class="section-kicker">Traveller stories</span><h2>Journeys worth sharing</h2></div>
+    <div class="testimonial-grid">{% for name,city,quote in [('Mariam Khan','Lahore','The whole booking felt effortless. Clear route details, a great seat and no last-minute surprises.'),('Hamza Tariq','Islamabad','BusGo has made my weekly travel much easier. I can find and confirm a bus in minutes.'),('Ayesha Noor','Multan','Beautifully simple to use, with support that actually responds quickly. My new travel companion.')] %}<article class="testimonial-card reveal"><div class="stars">★★★★★</div><blockquote>“{{ quote }}”</blockquote><div class="traveller"><span>{{ name[0] }}</span><div><strong>{{ name }}</strong><small>{{ city }}</small></div></div></article>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section faq-section">
+  <div class="container"><div class="row g-5"><div class="col-lg-4 reveal"><span class="section-kicker">Need to know</span><h2>Frequently asked questions</h2><p>Can’t find your answer? Our travel team is here.</p><a class="text-link" href="mailto:support@busgo.pk">Talk to support <i class="bi bi-arrow-right"></i></a></div><div class="col-lg-8 reveal delay-2"><div class="accordion premium-faq" id="faq">
+    {% for q,a in [('How do I book a bus ticket?','Choose your departure city, destination and date, then select an available trip and seat.'),('Can I change or cancel my booking?','Cancellation options depend on the booking and operator policy. Open My bookings for the latest status.'),('Will I receive a digital ticket?','Yes. Your confirmed booking and reference will be available in My bookings.'),('Is online payment secure?','BusGo uses secure demo and configured payment flows. Never share password or card PIN details.')] %}
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">{{ q }}</button></h2><div id="faq{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#faq"><div class="accordion-body">{{ a }}</div></div></div>
+    {% endfor %}
+  </div></div></div></div>
+</section>
+
+<section class="newsletter-section"><div class="container"><div class="newsletter-card reveal"><div><span>Stay one step ahead</span><h2>Travel inspiration, delivered.</h2></div><form action="{{ url_for('newsletter') }}" method="post"><input type="email" name="email" placeholder="Enter your email address" required><button type="submit">Subscribe <i class="bi bi-arrow-right"></i></button></form></div></div></section>
+{% endblock %}
