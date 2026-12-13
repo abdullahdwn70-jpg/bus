@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Checkout{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7 anim-scale revealed"><div class="auth-card w-100">
+<div class="booking-steps mb-4">
+ <div class="bstep done" style="--i:0"><span>✓</span>Search</div>
+ <div class="bstep done" style="--i:1"><span>✓</span>Seats</div>
+ <div class="bstep active" style="--i:2"><span>3</span>Checkout</div>
+ <div class="bstep" style="--i:3"><span>4</span>Confirmed</div>
+</div>
+<span class="eyebrow">SECURE CHECKOUT</span><h2 class="fw-bold mt-2">Complete your booking</h2>
+<div class="summary-line"><span>Booking reference</span><strong>{{ booking.booking_reference }}</strong></div>
+<div class="summary-line"><span>Amount due</span><strong class="price" data-count="{{ booking.total_amount }}" data-prefix="PKR " data-dec="2">PKR {{ '%.2f'|format(booking.total_amount) }}</strong></div>
+<div class="alert alert-info mt-3">Payment mode: <strong>{{ config.PAYMENT_MODE|upper }}</strong>. Demo mode does not charge real money.</div>
+{% if config.PAYMENT_MODE == 'demo' %}
+<form method="post" action="{{ url_for('payments.demo_success',booking_id=booking.booking_id) }}"><button class="btn btn-primary w-100">Simulate successful payment</button></form>
+{% else %}
+<p class="text-muted">Live payment is not enabled until Safepay merchant credentials, the selected 3-D Secure flow and verified webhook event mapping are configured. Do not collect card details on this website.</p>
+{% endif %}
+</div></div></div>
+{% endblock %}

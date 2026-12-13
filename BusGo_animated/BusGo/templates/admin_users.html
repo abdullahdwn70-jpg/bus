@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}{% block content %}
+<div class="page-heading">
+  <span class="eyebrow">USER MANAGEMENT</span>
+  <h1 class="fw-bold">Users</h1>
+</div>
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-7"><input class="form-control" name="q" value="{{ query }}" placeholder="Search name, email or phone"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="role">
+      <option value="">All roles</option>
+      <option value="customer"{% if role == 'customer' %} selected{% endif %}>Customers</option>
+      <option value="admin"{% if role == 'admin' %} selected{% endif %}>Admins</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<details class="feature-card mb-4">
+  <summary class="fw-bold">Create user or admin account</summary>
+  <form class="row g-2 mt-3" method="post" action="{{ url_for('admin.create_user') }}">
+    <div class="col-md-3"><input class="form-control" name="full_name" placeholder="Full name" required></div>
+    <div class="col-md-3"><input class="form-control" name="email" type="email" placeholder="Email" required></div>
+    <div class="col-md-2"><input class="form-control" name="phone" placeholder="Phone"></div>
+    <div class="col-md-2"><input class="form-control" name="password" type="password" minlength="8" placeholder="Password" required></div>
+    <div class="col-md-1"><select class="form-select" name="role"><option value="customer">User</option><option value="admin">Admin</option></select></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Create</button></div>
+  </form>
+</details>
+<div class="table-responsive feature-card">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Bookings</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.full_name }}</td><td>{{ user.email }}</td><td>{{ user.phone or '-' }}</td>
+        <td><span class="badge-soft">{{ user.role }}</span></td><td>{{ user.booking_count }}</td>
+        <td>{{ user.created_at }}</td>
+        <td>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.user_detail',user_id=user.user_id) }}">View data</a>
+          <form class="d-inline" method="post" action="{{ url_for('admin.delete_user',user_id=user.user_id) }}" onsubmit="return confirm('Delete this user account?')">
+            <button class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-muted py-4 text-center">No users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

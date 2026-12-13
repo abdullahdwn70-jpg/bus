@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Edit bus{% endblock %}{% block content %}
+<div class="page-heading">
+  <span class="eyebrow">BUS MANAGEMENT</span>
+  <h1 class="fw-bold">Edit bus</h1>
+</div>
+<div class="row">
+  <div class="col-lg-6">
+    <div class="auth-card w-100">
+      <form method="post">
+        <label class="form-label">Bus name</label>
+        <input class="form-control mb-3" name="bus_name" value="{{ bus.bus_name }}" required>
+        <label class="form-label">Registration number</label>
+        <input class="form-control mb-3" name="bus_number" value="{{ bus.bus_number }}" required>
+        <label class="form-label">Type</label>
+        <select class="form-select mb-3" name="bus_type">
+          {% for kind in ['Standard','Luxury','Business Class'] %}
+          <option{% if bus.bus_type == kind %} selected{% endif %}>{{ kind }}</option>
+          {% endfor %}
+        </select>
+        <label class="form-label">Number of seats</label>
+        <input class="form-control mb-3" type="number" min="1" max="60" name="total_seats" value="{{ bus.total_seats }}" required>
+        <label class="form-label">Status</label>
+        <select class="form-select mb-3" name="status">
+          <option value="active"{% if bus.status == 'active' %} selected{% endif %}>Active</option>
+          <option value="inactive"{% if bus.status == 'inactive' %} selected{% endif %}>Inactive</option>
+        </select>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary">Save changes</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('admin.buses') }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

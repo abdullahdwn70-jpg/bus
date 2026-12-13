@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Manage bookings{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">BOOKING MANAGEMENT</span><h1 class="fw-bold">Manage bookings</h1></div>
+<div class="table-responsive feature-card">
+  <table class="table align-middle booking-table mb-0">
+    <thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Departure</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for booking in bookings %}
+      <tr>
+        <td>{{ booking.booking_reference }}</td><td>{{ booking.full_name }}<br><small>{{ booking.email }}</small></td>
+        <td>{{ booking.source }} → {{ booking.destination }}</td><td>{{ booking.departure_time }}</td>
+        <td>PKR {{ booking.total_amount }}</td><td><span class="badge-soft">{{ booking.booking_status }}</span></td>
+        <td>
+          {% if booking.booking_status != 'cancelled' %}
+          <form class="d-inline" method="post" action="{{ url_for('admin.cancel_booking',booking_id=booking.booking_id) }}" onsubmit="return confirm('Cancel this booking and release seats?')"><button class="btn btn-outline-primary btn-sm">Cancel</button></form>
+          {% endif %}
+          <form class="d-inline" method="post" action="{{ url_for('admin.delete_booking',booking_id=booking.booking_id) }}" onsubmit="return confirm('Permanently delete this booking?')"><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-muted text-center py-4">No bookings found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

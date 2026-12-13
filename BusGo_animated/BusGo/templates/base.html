@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BusGo{% endblock %} | BusGo Premium Travel</title>
+  <meta name="theme-color" content="#071d3a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/animations.css') }}" rel="stylesheet">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<nav class="navbar navbar-expand-lg sticky-top premium-nav">
+ <div class="container"><a class="navbar-brand" href="/"><span class="brand-mark"><i class="bi bi-send-fill"></i></span><span>Bus<span class="brand-accent">Go</span></span></a>
+ <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Open navigation"><span class="navbar-toggler-icon"></span></button>
+ <div class="collapse navbar-collapse" id="nav"><div class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+ <a class="nav-link" href="/#destinations">Destinations</a>
+ <a class="nav-link" href="/#routes">Routes</a>
+ <a class="nav-link" href="{{ url_for('customer.search') }}">Find a bus</a>
+ {% if current_user.is_authenticated %}
+   <a class="nav-link" href="{{ url_for('customer.dashboard') }}">My trips</a>
+   <a class="nav-link" href="{{ url_for('customer.profile') }}">Profile</a>
+   {% if current_user.role == 'admin' %}<a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
+   <a class="btn nav-account ms-lg-2" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-1"></i> Sign out</a>
+ {% else %}
+   <a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a>
+   <a class="btn nav-account ms-lg-2" href="{{ url_for('auth.register') }}">Create account</a>
+ {% endif %}
+ </div></div></div>
+</nav>
+<main class="{% block main_class %}container py-4{% endblock %}">
+ {% with messages = get_flashed_messages(with_categories=true) %}
+ {% for category,message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}<button class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}
+ {% endwith %}
+ {% block content %}{% endblock %}
+</main>
+<footer class="premium-footer">
+ <div class="container"><div class="row g-4 py-5">
+  <div class="col-lg-4"><a class="footer-brand" href="/"><span class="brand-mark"><i class="bi bi-send-fill"></i></span>Bus<span>Go</span></a><p>Thoughtful journeys, comfortable seats and memorable arrivals across Pakistan.</p></div>
+  <div class="col-6 col-lg-2"><h6>Explore</h6><a href="/#destinations">Destinations</a><a href="/#routes">Popular routes</a><a href="{{ url_for('customer.search') }}">Find a bus</a></div>
+  <div class="col-6 col-lg-2"><h6>Account</h6><a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.register') }}">Create account</a><a href="{{ url_for('customer.bookings') }}">My bookings</a></div>
+  <div class="col-lg-4"><h6>Get travel inspiration</h6><p class="small">Fresh routes and member-only fares in your inbox.</p><form class="newsletter-mini" action="{{ url_for('newsletter') }}" method="post"><input type="email" name="email" placeholder="Email address" aria-label="Email address" required><button type="submit" aria-label="Subscribe"><i class="bi bi-arrow-right"></i></button></form></div>
+ </div><div class="footer-bottom"><span>© 2026 BusGo. All rights reserved.</span><span><a href="{{ url_for('privacy') }}">Privacy</a><a href="{{ url_for('terms') }}">Terms</a></span></div></div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
